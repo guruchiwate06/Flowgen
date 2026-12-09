@@ -90,6 +90,7 @@ void main() {
 
 const STREAKS = `#version 300 es
 precision highp float;
+precision highp int;
 uniform vec2 uView;
 uniform float uZoom;
 uniform float uPhase;
@@ -141,8 +142,12 @@ float orb(float d, float r) {
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
-  vec2 screen = (2.0 * frag - uView) / uView.x;
+  float aspect = uView.x / max(uView.y, 1.0);
+  float portrait = smoothstep(1.05, 0.55, aspect);
+  vec2 scaleXY = mix(vec2(uView.x), vec2(uView.x * 1.05, uView.y * 1.15), portrait);
+  vec2 screen = (2.0 * frag - uView) / scaleXY;
   vec2 p = screen;
+  float effZoom = uZoom * mix(1.0, 0.52, portrait);
   mat2 warp = mat2(1.0);
   if (uLens.z > 0.0) {
     vec2 o = p - uLens.xy;
@@ -151,7 +156,7 @@ void main() {
     warp = mat2(1.0 - e) + outerProduct(o, o) * (2.0 * e / (REACH * REACH));
   }
 
-  vec3 dir = vec3(p, uZoom);
+  vec3 dir = vec3(p, effZoom);
   vec3 exits = (1.0 - CAMERA * sign(dir)) / max(abs(dir), vec3(1e-6));
   float u = min(exits.x, min(exits.y, exits.z));
   for (int i = 0; i < 5; i++) {
@@ -167,11 +172,11 @@ void main() {
   float ring = hit.y * hit.y + hit.z * hit.z;
   float theta = atan(hit.z, hit.y);
   mat2 jacobian = mat2(
-    stepX.x,
-    (hit.y * stepX.z - hit.z * stepX.y) / ring,
-    stepY.x,
-    (hit.y * stepY.z - hit.z * stepY.y) / ring
-  ) * warp * (2.0 / uView.x);
+    stepX.x / scaleXY.x,
+    (hit.y * stepX.z - hit.z * stepX.y) / (ring * scaleXY.x),
+    stepY.x / scaleXY.y,
+    (hit.y * stepY.z - hit.z * stepY.y) / (ring * scaleXY.y)
+  ) * warp * 2.0;
 
   vec2 gradX = vec2(jacobian[0][0], jacobian[1][0]);
   vec2 gradTheta = vec2(jacobian[0][1], jacobian[1][1]);
@@ -185,12 +190,14 @@ void main() {
     outColor = vec4(0.0, 0.0, 0.0, 1.0);
     return;
   }
-  float halfWidth = min(uWidth / scale, 0.2 * spacing);
-  float headRadius = min(2.0 * uWidth / scale, 0.35 * spacing);
+  float effWidth = uWidth * mix(1.0, 2.2, portrait);
+  float halfWidth = min(effWidth / scale, 0.22 * spacing);
+  float headRadius = min(2.0 * effWidth / scale, 0.35 * spacing);
   float headReach = 4.0 * max(0.6 * headRadius, 0.7);
   float edge = uColumns > 1 ? 1.0 : 0.5;
   float period = TAU / uRings;
-  float fog = exp(-max(u * length(dir) - 0.6, 0.0) * 1.6 * uDepth);
+  float effDepth = uDepth * mix(1.0, 0.45, portrait);
+  float fog = exp(-max(u * length(dir) - 0.6, 0.0) * 1.6 * effDepth);
 
   float boost = 1.0;
   if (uMouse.z > 0.0) {
@@ -235,6 +242,7 @@ void main() {
 
 const DOWNSAMPLE = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uSource;
 uniform vec2 uTarget;
 uniform vec2 uTexel;
@@ -252,6 +260,7 @@ void main() {
 
 const BLUR = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uSource;
 uniform vec2 uTarget;
 uniform vec2 uStep;
@@ -268,6 +277,7 @@ void main() {
 
 const COMPOSITE = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uScene;
 uniform sampler2D uBloom0;
 uniform sampler2D uBloom1;
@@ -631,8 +641,12 @@ const Lightfall = ({
         palette.fill(0);
         for (let i = 0; i < MAX_COLORS; i++) palette.set(list[Math.min(i, list.length - 1)], i * 3);
 
-        const toScreenX = (value: number) => (2 * value - width) / width;
-        const toScreenY = (value: number) => (2 * value - height) / width;
+        const aspect = width / Math.max(height, 1);
+        const portrait = clamp((1.05 - aspect) / 0.5, 0, 1);
+        const scaleX = width * (1 + 0.05 * portrait);
+        const scaleY = width + (height * 1.15 - width) * portrait;
+        const toScreenX = (value: number) => (2 * value - width) / scaleX;
+        const toScreenY = (value: number) => (2 * value - height) / scaleY;
 
         const r = pass(scene, streakProgram);
         u2f(r.uView, width, height);

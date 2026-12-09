@@ -28,6 +28,7 @@ const FOLDER_ITEMS = [
 export default function Landing({ onStart, onLogin, user }) {
   const [activeStep, setActiveStep] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const [isNavExpanded, setIsNavExpanded] = useState(false);
   const navRef = useRef(null);
 
@@ -35,7 +36,9 @@ export default function Landing({ onStart, onLogin, user }) {
     const handleScroll = () => {
       // Check if user has scrolled past slide 1
       const pastSlide1 = window.scrollY > window.innerHeight * 0.45;
+      const fullyCovered = window.scrollY > window.innerHeight * 1.05;
       setIsScrolled(pastSlide1);
+      setIsPastHero(fullyCovered);
       if (!pastSlide1) {
         setIsNavExpanded(false);
       }
@@ -124,10 +127,10 @@ export default function Landing({ onStart, onLogin, user }) {
   const currentWorkflow = WORKFLOW_STEPS[activeStep];
 
   return (
-    <div className="w-full relative bg-[#0A0A0B] text-slate-200 selection:bg-violet-500 selection:text-white font-sans">
+    <div className="w-full relative bg-[#0A0A0B] text-slate-200 selection:bg-violet-500 selection:text-white font-sans overflow-x-clip">
       
       {/* ── SECTION 1: TOP IDENTITY (SLIDE 1 - STICKY BASE WITH LIGHTFALL BACKGROUND) ── */}
-      <section className="sticky top-0 w-full h-screen flex flex-col items-center justify-center overflow-hidden z-10 bg-[#0A0A0B]">
+      <section className="sticky top-0 w-full h-[100svh] min-h-[540px] flex flex-col items-center justify-center overflow-hidden z-10 bg-[#0A0A0B]">
         
         {/* React Bits Lightfall Component: strictly in z-0 background layer behind FLOWGEN */}
         <div className="absolute inset-0 z-0 pointer-events-none">
@@ -139,7 +142,7 @@ export default function Landing({ onStart, onLogin, user }) {
               streakCount={2}
               streakWidth={0.5}
               twinkle={1}
-              backgroundGlow={0}
+              backgroundGlow={0.12}
               headGlow={0.25}
               bloom={0.5}
               mouseInteraction={true}
@@ -149,10 +152,11 @@ export default function Landing({ onStart, onLogin, user }) {
               glow={1.7}
               depth={0.6}
               zoom={2.7}
-              opacity={0.65}
+              opacity={0.75}
               mouseStrength={0.2}
               mouseRadius={0.15}
               lens={0.15}
+              paused={isPastHero}
             />
           </SafeBoundary>
         </div>
@@ -164,7 +168,7 @@ export default function Landing({ onStart, onLogin, user }) {
             className="text-[clamp(4rem,15vw,18rem)] font-black tracking-tighter drop-shadow-[0_0_35px_rgba(255,255,255,0.4)]" 
           />
           
-          <p className="mt-4 text-xs md:text-sm font-bold uppercase tracking-[0.4em] text-slate-400">
+          <p className="mt-4 text-xs md:text-sm font-bold uppercase tracking-[0.25em] sm:tracking-[0.4em] text-slate-400">
             Organize content, not files
           </p>
           
@@ -173,7 +177,7 @@ export default function Landing({ onStart, onLogin, user }) {
             className="mt-8 sm:mt-12 flex flex-col items-center gap-2 text-white/40 hover:text-white/80 transition-colors cursor-pointer animate-bounce" 
             style={{ animationDuration: '2.5s' }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em]">Scroll to Discover</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] sm:tracking-[0.4em]">Scroll to Discover</span>
             <ArrowRight className="rotate-90" size={16} />
           </div>
         </div>
@@ -182,7 +186,7 @@ export default function Landing({ onStart, onLogin, user }) {
       {/* ── SECTION 2: SLOGAN + CTAS (SLIDE 2 - STACKING LAYER) ── */}
       <section 
         id="hero-slogan"
-        className="sticky w-full min-h-screen flex flex-col items-center justify-center py-20 px-4 z-20 bg-[#0A0A0B] shadow-[0_-30px_80px_rgba(0,0,0,0.95)] border-t border-white/[0.08]"
+        className="relative lg:sticky w-full min-h-[100svh] lg:min-h-screen flex flex-col items-center justify-center py-16 sm:py-20 px-4 z-20 bg-[#0A0A0B] shadow-[0_-30px_80px_rgba(0,0,0,0.95)] border-t border-white/[0.08]"
         style={{ top: 'min(0px, calc(100vh - 100%))' }}
       >
         <motion.div 
@@ -199,7 +203,7 @@ export default function Landing({ onStart, onLogin, user }) {
           </div>
 
           {/* Slogan: Fixed line-height and ample padding so glyphs and descenders are NEVER cut off */}
-          <h2 className="text-5xl sm:text-7xl md:text-8xl font-black text-white tracking-tight mb-8 leading-[1.22] flex flex-wrap justify-center gap-x-3 sm:gap-x-4 overflow-visible">
+          <h2 className="text-4xl sm:text-6xl md:text-8xl font-black text-white tracking-tight mb-6 sm:mb-8 leading-[1.2] flex flex-wrap justify-center gap-x-2.5 sm:gap-x-4 overflow-visible">
             {words.map((word, i) => (
               <span 
                 key={i} 
@@ -286,7 +290,7 @@ export default function Landing({ onStart, onLogin, user }) {
               colors={['#6C5CE7', '#a78bfa', '#c084fc']}
               className="lg:col-span-2 shadow-lg"
             >
-              <div className="p-7 flex flex-col justify-between h-full">
+              <div className="p-5 sm:p-7 flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
@@ -308,7 +312,7 @@ export default function Landing({ onStart, onLogin, user }) {
                 </div>
 
                 {/* Studio Stage Status Counter */}
-                <div className="mt-8 pt-5 border-t border-white/[0.06] grid grid-cols-5 gap-2 text-center text-xs">
+                <div className="mt-6 sm:mt-8 pt-5 border-t border-white/[0.06] grid grid-cols-3 sm:grid-cols-5 gap-2 text-center text-xs">
                   {[
                     { label: 'Idea', color: '#94a3b8' },
                     { label: 'Shooting', color: '#eab308' },
@@ -338,7 +342,7 @@ export default function Landing({ onStart, onLogin, user }) {
               colors={['#3b82f6', '#60a5fa', '#38bdf8']}
               className="shadow-lg"
             >
-              <div className="p-7 flex flex-col justify-between h-full">
+              <div className="p-5 sm:p-7 flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -376,7 +380,7 @@ export default function Landing({ onStart, onLogin, user }) {
               colors={['#eab308', '#facc15', '#f59e0b']}
               className="shadow-lg"
             >
-              <div className="p-7 flex flex-col justify-between h-full">
+              <div className="p-5 sm:p-7 flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
@@ -420,7 +424,7 @@ export default function Landing({ onStart, onLogin, user }) {
               colors={['#8b5cf6', '#c084fc', '#f472b6']}
               className="shadow-lg"
             >
-              <div className="p-7 flex flex-col justify-between h-full">
+              <div className="p-5 sm:p-7 flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400">
@@ -455,7 +459,7 @@ export default function Landing({ onStart, onLogin, user }) {
               colors={['#22c55e', '#4ade80', '#10b981']}
               className="shadow-lg"
             >
-              <div className="p-7 flex flex-col justify-between h-full">
+              <div className="p-5 sm:p-7 flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -489,7 +493,7 @@ export default function Landing({ onStart, onLogin, user }) {
       {/* ── SECTION 4: WORKFLOW TIMELINE (WITH DYNAMIC BORDERGLOW SHOWCASE) ── */}
       <section 
         id="workflow-section" 
-        className="sticky w-full min-h-screen flex flex-col justify-center py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] bg-[#0E0E12] z-40 shadow-[0_-30px_80px_rgba(0,0,0,0.95)]"
+        className="relative lg:sticky w-full min-h-[100svh] lg:min-h-screen flex flex-col justify-center py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] bg-[#0E0E12] z-40 shadow-[0_-30px_80px_rgba(0,0,0,0.95)]"
         style={{ top: 'min(0px, calc(100vh - 100%))' }}
       >
         <div className="max-w-5xl mx-auto w-full">
@@ -574,7 +578,7 @@ export default function Landing({ onStart, onLogin, user }) {
                 colors={[currentWorkflow.color, '#a78bfa', '#38bdf8']}
                 className="shadow-2xl"
               >
-                <div className="p-7 sm:p-9 relative overflow-hidden">
+                <div className="p-5 sm:p-9 relative overflow-hidden">
                   
                   {/* Subtle ambient stage glow */}
                   <div 
@@ -673,7 +677,7 @@ export default function Landing({ onStart, onLogin, user }) {
       {/* ── SECTION 5: INTERACTIVE FOLDER & CTA ── */}
       <section 
         id="scale-section"
-        className="sticky w-full min-h-screen flex flex-col justify-center py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] bg-[#0A0A0B] z-50 shadow-[0_-30px_80px_rgba(0,0,0,0.95)] pb-36"
+        className="relative lg:sticky w-full min-h-[100svh] lg:min-h-screen flex flex-col justify-center py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] bg-[#0A0A0B] z-50 shadow-[0_-30px_80px_rgba(0,0,0,0.95)] pb-32 sm:pb-36"
         style={{ top: 'min(0px, calc(100vh - 100%))' }}
       >
         <div className="max-w-3xl mx-auto w-full text-center">
@@ -731,7 +735,7 @@ export default function Landing({ onStart, onLogin, user }) {
 
       {/* ── FLOATING NAVIGATION DOCK / UNROLLING BAR ── */}
       <div 
-        className={`fixed bottom-5 sm:bottom-6 inset-x-0 z-[100] pointer-events-none px-5 sm:px-6 flex ${
+        className={`fixed bottom-5 sm:bottom-6 inset-x-0 z-[100] pointer-events-none px-3 sm:px-6 flex ${
           isCollapsed ? 'justify-start' : 'justify-center'
         }`}
       >
@@ -745,7 +749,7 @@ export default function Landing({ onStart, onLogin, user }) {
             mass: 0.4
           }}
           style={{ willChange: 'transform' }}
-          className="pointer-events-auto"
+          className="pointer-events-auto max-w-full"
         >
           <BorderGlow
             borderRadius={999}
@@ -758,7 +762,7 @@ export default function Landing({ onStart, onLogin, user }) {
             colors={['#6C5CE7', '#a78bfa', '#38bdf8']}
             className="shadow-xl backdrop-blur-md"
           >
-            <div className="flex items-center p-1.5 sm:p-2">
+            <div className="flex items-center p-1 sm:p-2">
               
               {/* The Flowgen Logo Button (clean icon always at anchor position) */}
               <button
@@ -772,10 +776,10 @@ export default function Landing({ onStart, onLogin, user }) {
                   }
                 }}
                 title={isCollapsed ? "Open navigation menu" : isScrolled ? "Collapse to icon" : "Scroll to top"}
-                className="flex items-center justify-center p-1 rounded-full hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
+                className="flex items-center justify-center p-0.5 sm:p-1 rounded-full hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
               >
-                <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow">
-                  <Layers size={15} className="text-black" />
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white flex items-center justify-center shadow">
+                  <Layers size={14} className="text-black" />
                 </div>
               </button>
 
@@ -792,21 +796,21 @@ export default function Landing({ onStart, onLogin, user }) {
                 }}
                 className="overflow-hidden flex items-center"
               >
-                <div className="flex items-center gap-2.5 sm:gap-4 pl-2 pr-1 whitespace-nowrap">
-                  <span className="text-xs sm:text-sm font-bold text-white tracking-tight hidden xs:inline">
+                <div className="flex items-center gap-1 sm:gap-4 pl-1 sm:pl-2 pr-0.5 sm:pr-1 whitespace-nowrap">
+                  <span className="text-xs sm:text-sm font-bold text-white tracking-tight hidden sm:inline">
                     Flowgen
                   </span>
 
                   <div className="h-4 w-[1px] bg-white/10 hidden sm:block flex-shrink-0" />
 
                   {/* Navigation anchors */}
-                  <div className="flex items-center gap-0.5 text-[11px] font-medium text-slate-400">
+                  <div className="flex items-center gap-0.5 text-[10.5px] sm:text-[11px] font-medium text-slate-400">
                     <button
                       onClick={() => {
                         scrollToSection('hero-slogan');
                         if (isScrolled) setIsNavExpanded(false);
                       }}
-                      className="px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
+                      className="px-1.5 sm:px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
                     >
                       Overview
                     </button>
@@ -815,7 +819,7 @@ export default function Landing({ onStart, onLogin, user }) {
                         scrollToSection('whats-inside');
                         if (isScrolled) setIsNavExpanded(false);
                       }}
-                      className="px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
+                      className="px-1.5 sm:px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
                     >
                       Features
                     </button>
@@ -824,21 +828,21 @@ export default function Landing({ onStart, onLogin, user }) {
                         scrollToSection('workflow-section');
                         if (isScrolled) setIsNavExpanded(false);
                       }}
-                      className="px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
+                      className="px-1.5 sm:px-2.5 py-1 rounded-full hover:text-white transition-colors cursor-pointer"
                     >
                       Workflow
                     </button>
                   </div>
 
-                  <div className="h-4 w-[1px] bg-white/10 flex-shrink-0" />
+                  <div className="h-3.5 sm:h-4 w-[1px] bg-white/10 flex-shrink-0" />
 
                   {/* Action button */}
                   <button
                     onClick={onStart}
-                    className="h-8 px-4 bg-white text-black font-bold text-xs rounded-full hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm flex-shrink-0"
+                    className="h-7 sm:h-8 px-2.5 sm:px-4 bg-white text-black font-bold text-[11px] sm:text-xs rounded-full hover:scale-105 active:scale-95 transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shadow-sm flex-shrink-0"
                   >
                     <span>{user ? 'Studio' : 'Open'}</span>
-                    <ArrowRight size={12} />
+                    <ArrowRight size={11} />
                   </button>
                 </div>
               </motion.div>
